@@ -63,6 +63,7 @@ class FakeWebViewController extends PlatformWebViewController {
 
   final questions = <String>[];
   JavaScriptMode? javaScriptMode;
+  Color? backgroundColor;
   var htmlLoads = 0;
 
   void sendMessage(String channel, String message) =>
@@ -74,7 +75,9 @@ class FakeWebViewController extends PlatformWebViewController {
   }
 
   @override
-  Future<void> setBackgroundColor(Color color) async {}
+  Future<void> setBackgroundColor(Color color) async {
+    backgroundColor = color;
+  }
 
   @override
   Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async {

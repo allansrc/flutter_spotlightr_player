@@ -128,6 +128,20 @@ void main() {
       expect(_loader, findsOneWidget);
     });
 
+    testWidgets('sets the WebView background color on Android', (tester) async {
+      await pumpApp(tester);
+
+      expect(webView().backgroundColor, Colors.black);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('skips setting the WebView background color on macOS', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      expect(webView().backgroundColor, isNull);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
     testWidgets('hides the loader when the bridge is ready', (tester) async {
       await pumpReadyApp(tester);
 
@@ -616,6 +630,27 @@ void main() {
 
       expect(orientationRequests(), [_landscape, isEmpty]);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('does not change orientation or system UI mode on macOS', (
+      tester,
+    ) async {
+      await pumpReadyApp(tester);
+      await enterFullscreen(tester);
+
+      expect(_fullscreen, findsOneWidget);
+
+      await send(tester, 'exitFullscreen');
+      await tester.pumpAndSettle();
+
+      expect(_fullscreen, findsNothing);
+      expect(orientationRequests(), isEmpty);
+      expect(
+        systemCalls.where(
+          (call) => call.method == 'SystemChrome.setEnabledSystemUIMode',
+        ),
+        isEmpty,
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets('is removed together with the player', (tester) async {
       final show = ValueNotifier(true);

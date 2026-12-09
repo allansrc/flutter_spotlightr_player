@@ -1,6 +1,6 @@
 # flutter_spotlightr_player
 
-A **Flutter** video player package (`spotlightr_player`) for embedding and controlling **Spotlightr** (formerly vooPlayer) videos inside a WebView on **iOS** and **Android**, featuring native Flutter overlay controls, chapters, playback speed selection, landscape fullscreen, lifecycle-aware auto-pause, and full theming.
+A **Flutter** video player package (`spotlightr_player`) for embedding and controlling **Spotlightr** (formerly vooPlayer) videos inside a WebView on **iOS**, **Android**, and **macOS**, featuring native Flutter overlay controls, chapters, playback speed selection, landscape fullscreen, lifecycle-aware auto-pause, and full theming.
 
 ## Features
 
@@ -24,7 +24,7 @@ Or manually:
 
 ```yaml
 dependencies:
-  spotlightr_player: ^0.1.1
+  spotlightr_player: ^0.2.0
 ```
 
 ## Usage
@@ -75,6 +75,7 @@ The package ships with English defaults and no bundled `intl` dependency, allowi
 
 - **iOS**: Inline media playback (`allowsInlineMediaPlayback`) is enabled automatically. Add landscape orientations (`UIInterfaceOrientationLandscapeLeft`, `UIInterfaceOrientationLandscapeRight`) to `UISupportedInterfaceOrientations` in your app's `Info.plist` so fullscreen rotation works properly.
 - **Android**: Ensure your `MainActivity` handles `orientation|screenSize` in `android:configChanges` inside `AndroidManifest.xml` so rotating into and out of fullscreen does not recreate the activity.
+- **macOS**: Ensure outgoing network connections are enabled (`com.apple.security.network.client` set to `true`) in both `macos/Runner/DebugProfile.entitlements` and `macos/Runner/Release.entitlements` so the WebView can load Spotlightr videos.
 
 ## Example App
 

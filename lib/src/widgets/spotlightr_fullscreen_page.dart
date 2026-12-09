@@ -54,6 +54,10 @@ class SpotlightrFullscreenPage extends StatefulWidget {
 class _SpotlightrFullscreenPageState extends State<SpotlightrFullscreenPage> {
   SpotlightrPanel? _panel;
 
+  bool get _isMobilePlatform =>
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS;
+
   void _toggle(SpotlightrPanel panel) =>
       setState(() => _panel = _panel == panel ? null : panel);
 
@@ -61,15 +65,17 @@ class _SpotlightrFullscreenPageState extends State<SpotlightrFullscreenPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(
-      SystemChrome.setPreferredOrientations(const [
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ]),
-    );
-    unawaited(
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
-    );
+    if (_isMobilePlatform) {
+      unawaited(
+        SystemChrome.setPreferredOrientations(const [
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ]),
+      );
+      unawaited(
+        SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
+      );
+    }
   }
 
   @override
@@ -82,18 +88,21 @@ class _SpotlightrFullscreenPageState extends State<SpotlightrFullscreenPage> {
 
   @override
   void dispose() {
-    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
-    // iOS stays in landscape when the restriction is only lifted, and lifting
-    // it after asking for portrait rotates back to landscape. So there the app
-    // keeps portrait until it is restarted. An empty list hands orientation
-    // back to the platform configuration.
-    final keepsPortrait =
-        widget.returnsToPortrait && defaultTargetPlatform == TargetPlatform.iOS;
-    unawaited(
-      SystemChrome.setPreferredOrientations([
-        if (keepsPortrait) DeviceOrientation.portraitUp,
-      ]),
-    );
+    if (_isMobilePlatform) {
+      unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+      // iOS stays in landscape when the restriction is only lifted, and lifting
+      // it after asking for portrait rotates back to landscape. So there the app
+      // keeps portrait until it is restarted. An empty list hands orientation
+      // back to the platform configuration.
+      final keepsPortrait =
+          widget.returnsToPortrait &&
+          defaultTargetPlatform == TargetPlatform.iOS;
+      unawaited(
+        SystemChrome.setPreferredOrientations([
+          if (keepsPortrait) DeviceOrientation.portraitUp,
+        ]),
+      );
+    }
     super.dispose();
   }
 

@@ -1,6 +1,6 @@
 # spotlightr_player_example
 
-An app to try `spotlightr_player` on its own, on iOS and Android.
+An app to try `spotlightr_player` on its own, on iOS, Android, and macOS.
 
 ```bash
 cd example

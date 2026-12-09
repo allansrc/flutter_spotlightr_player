@@ -142,7 +142,6 @@ class _SpotlightrPlayerState extends State<SpotlightrPlayer>
             ),
           )
           ..setJavaScriptMode(JavaScriptMode.unrestricted)
-          ..setBackgroundColor(widget.theme.backgroundColor)
           ..addJavaScriptChannel(
             spotlightrChannelName,
             onMessageReceived: _onBridgeMessage,
@@ -160,6 +159,10 @@ class _SpotlightrPlayerState extends State<SpotlightrPlayer>
                   : NavigationDecision.prevent,
             ),
           );
+    // webview_flutter_wkwebview does not implement setBackgroundColor on macOS.
+    if (defaultTargetPlatform != TargetPlatform.macOS) {
+      unawaited(controller.setBackgroundColor(widget.theme.backgroundColor));
+    }
     final platform = controller.platform;
     if (platform is AndroidWebViewController) {
       unawaited(platform.setMediaPlaybackRequiresUserGesture(false));
