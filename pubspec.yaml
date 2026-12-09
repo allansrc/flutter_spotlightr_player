@@ -1,6 +1,6 @@
 name: spotlightr_player
 description: Flutter video player widget for Spotlightr hosted in a WebView, with custom controls, chapters, fullscreen, and theming.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/allansrc/flutter_spotlightr_player
 issue_tracker: https://github.com/allansrc/flutter_spotlightr_player/issues
 
@@ -21,7 +21,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  equatable: ^2.0.7
+  equatable: '>=2.0.7 <4.0.0'
   flutter_bloc: ^9.1.0
   material_ui: ^1.13.0
   webview_flutter: ^4.13.0

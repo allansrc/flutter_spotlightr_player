@@ -24,7 +24,7 @@ Or manually:
 
 ```yaml
 dependencies:
-  spotlightr_player: ^0.1.0
+  spotlightr_player: ^0.1.1
 ```
 
 ## Usage

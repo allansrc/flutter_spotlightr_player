@@ -1,3 +1,7 @@
+## 0.1.1
+
+* Support `equatable` `3.x` (relaxed constraint to `>=2.0.7 <4.0.0`).
+
 ## 0.1.0
 
 * Initial release of `spotlightr_player`.
