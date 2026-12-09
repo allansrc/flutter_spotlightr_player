@@ -64,9 +64,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
-        home: home ?? Scaffold(body: _framedPlayer()),
-      ),
+      MaterialApp(home: home ?? Scaffold(body: _framedPlayer())),
     );
     await tester.pump();
   }
@@ -242,10 +240,9 @@ void main() {
     testWidgets('keeps CTAs and external links blocked', (tester) async {
       await pumpApp(tester);
 
-      Future<NavigationDecision> decide(String url) async =>
-          webView().navigation.onNavigationRequest(
-            NavigationRequest(url: url, isMainFrame: true),
-          );
+      Future<NavigationDecision> decide(String url) async => webView()
+          .navigation
+          .onNavigationRequest(NavigationRequest(url: url, isMainFrame: true));
 
       expect(await decide('$_embed'), NavigationDecision.navigate);
       expect(
@@ -471,9 +468,7 @@ void main() {
 
     testWidgets(
       'opens one route when asked, closed and asked again in a frame',
-      (
-        tester,
-      ) async {
+      (tester) async {
         await pumpReadyApp(tester);
 
         // No frame between the messages: the first route was never pushed.
@@ -575,23 +570,21 @@ void main() {
       expect(find.descendant(of: _player, matching: _webView), findsOne);
     });
 
-    testWidgets(
-      'hands orientation back to the platform on Android',
-      (tester) async {
-        await pumpReadyApp(tester);
-        await enterFullscreen(tester);
+    testWidgets('hands orientation back to the platform on Android', (
+      tester,
+    ) async {
+      await pumpReadyApp(tester);
+      await enterFullscreen(tester);
 
-        await send(tester, 'exitFullscreen');
-        await tester.pumpAndSettle();
+      await send(tester, 'exitFullscreen');
+      await tester.pumpAndSettle();
 
-        expect(orientationRequests(), [_landscape, isEmpty]);
-        expect(
-          systemCalls.map((call) => call.arguments),
-          contains('SystemUiMode.edgeToEdge'),
-        );
-      },
-      variant: TargetPlatformVariant.only(TargetPlatform.android),
-    );
+      expect(orientationRequests(), [_landscape, isEmpty]);
+      expect(
+        systemCalls.map((call) => call.arguments),
+        contains('SystemUiMode.edgeToEdge'),
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
     testWidgets(
       'keeps portrait on iOS, which would otherwise stay in landscape',
@@ -610,21 +603,19 @@ void main() {
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
 
-    testWidgets(
-      'releases orientation on iOS when it was opened in landscape',
-      (tester) async {
-        await pumpReadyApp(tester);
-        tester.view.physicalSize = const Size(800, 400);
-        await tester.pump();
-        await enterFullscreen(tester);
+    testWidgets('releases orientation on iOS when it was opened in landscape', (
+      tester,
+    ) async {
+      await pumpReadyApp(tester);
+      tester.view.physicalSize = const Size(800, 400);
+      await tester.pump();
+      await enterFullscreen(tester);
 
-        await send(tester, 'exitFullscreen');
-        await tester.pumpAndSettle();
+      await send(tester, 'exitFullscreen');
+      await tester.pumpAndSettle();
 
-        expect(orientationRequests(), [_landscape, isEmpty]);
-      },
-      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-    );
+      expect(orientationRequests(), [_landscape, isEmpty]);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('is removed together with the player', (tester) async {
       final show = ValueNotifier(true);
@@ -657,9 +648,9 @@ void main() {
 
   group('lifecycle', () {
     Future<void> cover(WidgetTester tester) async {
-      Navigator.of(tester.element(_player)).push(
-        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
-      );
+      Navigator.of(
+        tester.element(_player),
+      ).push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
       await tester.pumpAndSettle();
     }
 
@@ -703,9 +694,9 @@ void main() {
       await enterFullscreen(tester);
 
       unawaited(
-        Navigator.of(tester.element(_fullscreen)).push(
-          MaterialPageRoute<void>(builder: (_) => const Scaffold()),
-        ),
+        Navigator.of(
+          tester.element(_fullscreen),
+        ).push(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
       );
       await tester.pumpAndSettle();
 
@@ -718,9 +709,9 @@ void main() {
       await pumpReadyApp(tester);
       await enterFullscreen(tester);
       unawaited(
-        Navigator.of(tester.element(_fullscreen)).push(
-          MaterialPageRoute<void>(builder: (_) => const Scaffold()),
-        ),
+        Navigator.of(
+          tester.element(_fullscreen),
+        ).push(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
       );
       await tester.pumpAndSettle();
       final pausesBefore = runs(spotlightrPauseScript);
@@ -979,9 +970,7 @@ void main() {
       expect(find.text('Introduction…'), findsOneWidget);
     });
 
-    testWidgets('open the chapters in a sheet without pausing', (
-      tester,
-    ) async {
+    testWidgets('open the chapters in a sheet without pausing', (tester) async {
       await pumpWithControls(tester, playback: playing);
       await tester.tapAt(const Offset(60, 60));
       await tester.pumpAndSettle();

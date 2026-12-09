@@ -14,14 +14,17 @@ A **Flutter** video player package (`spotlightr_player`) for embedding and contr
 
 ## Installation
 
-Add `spotlightr_player` to your `pubspec.yaml` directly from GitHub:
+Add `spotlightr_player` to your `pubspec.yaml`:
+
+```bash
+flutter pub add spotlightr_player
+```
+
+Or manually:
 
 ```yaml
 dependencies:
-  spotlightr_player:
-    git:
-      url: https://github.com/allansrc/flutter_spotlightr_player.git
-      ref: main
+  spotlightr_player: ^0.1.0
 ```
 
 ## Usage
@@ -89,3 +92,7 @@ flutter test
 ```
 
 `test/src/embed/spotlightr_bridge_test.dart` runs the WebView bridge script under Node.js and is skipped automatically if `node` is not installed.
+
+## License
+
+MIT License. See [LICENSE](LICENSE) for details.

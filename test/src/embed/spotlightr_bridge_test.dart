@@ -165,138 +165,134 @@ void main() {
     }
   }();
 
-  group(
-    'Spotlightr bridge script',
-    () {
-      late Map<String, dynamic> result;
+  group('Spotlightr bridge script', () {
+    late Map<String, dynamic> result;
 
-      setUpAll(() {
-        final html = buildSpotlightrEmbedHtml(
-          Uri.parse('https://a.spotlightr.com/watch/abc'),
-        );
-        final script = RegExp(
-          '<script>(.*)</script>',
-          dotAll: true,
-        ).firstMatch(html)!.group(1)!;
-        final directory = Directory.systemTemp.createTempSync('bridge');
-        final harness = File('${directory.path}/harness.js')
-          ..writeAsStringSync(_harness);
-        final source = File('${directory.path}/bridge.js')
-          ..writeAsStringSync(script);
-        final run = Process.runSync('node', [
-          harness.path,
-          source.path,
-          jsonEncode({
-            'pause': spotlightrPauseScript,
-            'exit': spotlightrExitFullscreenScript,
-            'frameLoaded': spotlightrFrameLoadedScript,
-            'hasVideo': spotlightrHasVideoScript,
-            'play': spotlightrPlayScript,
-            'seek': spotlightrSeekScript(42),
-            'rate': spotlightrRateScript(1.5),
-          }),
-        ]);
-        directory.deleteSync(recursive: true);
-        expect(run.exitCode, 0, reason: '${run.stderr}');
-        result = jsonDecode(run.stdout as String) as Map<String, dynamic>;
-      });
+    setUpAll(() {
+      final html = buildSpotlightrEmbedHtml(
+        Uri.parse('https://a.spotlightr.com/watch/abc'),
+      );
+      final script = RegExp(
+        '<script>(.*)</script>',
+        dotAll: true,
+      ).firstMatch(html)!.group(1)!;
+      final directory = Directory.systemTemp.createTempSync('bridge');
+      final harness = File('${directory.path}/harness.js')
+        ..writeAsStringSync(_harness);
+      final source = File('${directory.path}/bridge.js')
+        ..writeAsStringSync(script);
+      final run = Process.runSync('node', [
+        harness.path,
+        source.path,
+        jsonEncode({
+          'pause': spotlightrPauseScript,
+          'exit': spotlightrExitFullscreenScript,
+          'frameLoaded': spotlightrFrameLoadedScript,
+          'hasVideo': spotlightrHasVideoScript,
+          'play': spotlightrPlayScript,
+          'seek': spotlightrSeekScript(42),
+          'rate': spotlightrRateScript(1.5),
+        }),
+      ]);
+      directory.deleteSync(recursive: true);
+      expect(run.exitCode, 0, reason: '${run.stderr}');
+      result = jsonDecode(run.stdout as String) as Map<String, dynamic>;
+    });
 
-      test('reports ready once, then the playback, and hides its controls', () {
-        expect(result['startup'], [
-          'ready',
-          'playback:{"playing":false,"position":30,"duration":100,"rate":1}',
-        ]);
-        expect(result['styles'], 1);
-        expect(result['hidesOwnControls'], isTrue);
-      });
+    test('reports ready once, then the playback, and hides its controls', () {
+      expect(result['startup'], [
+        'ready',
+        'playback:{"playing":false,"position":30,"duration":100,"rate":1}',
+      ]);
+      expect(result['styles'], 1);
+      expect(result['hidesOwnControls'], isTrue);
+    });
 
-      test('reports every playback change', () {
-        expect(result['events'], [
-          'durationchange',
-          'ended',
-          'loadedmetadata',
-          'pause',
-          'play',
-          'playing',
-          'ratechange',
-          'seeked',
-          'timeupdate',
-        ]);
-      });
+    test('reports every playback change', () {
+      expect(result['events'], [
+        'durationchange',
+        'ended',
+        'loadedmetadata',
+        'pause',
+        'play',
+        'playing',
+        'ratechange',
+        'seeked',
+        'timeupdate',
+      ]);
+    });
 
-      test('plays, seeks and changes speed for the app', () {
-        expect(result['afterCommands'], [
-          'playback:{"playing":true,"position":42,"duration":100,"rate":1.5}',
-        ]);
-      });
+    test('plays, seeks and changes speed for the app', () {
+      expect(result['afterCommands'], [
+        'playback:{"playing":true,"position":42,"duration":100,"rate":1.5}',
+      ]);
+    });
 
-      test('reads the chapters from the list and closes it again', () {
-        expect(result['chapters'], [
-          'chapters:[{"start":0,"title":"Intro"},{"start":61,"title":"Warmup"},'
-              '{"start":3723,"title":"Long"}]',
-        ]);
-        expect(result['chapterList'], {'open': false, 'clicks': 2});
-      });
+    test('reads the chapters from the list and closes it again', () {
+      expect(result['chapters'], [
+        'chapters:[{"start":0,"title":"Intro"},{"start":61,"title":"Warmup"},'
+            '{"start":3723,"title":"Long"}]',
+      ]);
+      expect(result['chapterList'], {'open': false, 'clicks': 2});
+    });
 
-      test('gives up on chapters after a bounded number of tries', () {
-        expect(result['noChapters'], isEmpty);
-        expect(result['noChaptersClicks'], 40);
-      });
+    test('gives up on chapters after a bounded number of tries', () {
+      expect(result['noChapters'], isEmpty);
+      expect(result['noChaptersClicks'], 40);
+    });
 
-      test('toggles fullscreen from the iPhone native video call', () {
-        expect(result['fullAfterEnter'], isTrue);
-        expect(result['fullAfterSecondTap'], isFalse);
-      });
+    test('toggles fullscreen from the iPhone native video call', () {
+      expect(result['fullAfterEnter'], isTrue);
+      expect(result['fullAfterSecondTap'], isFalse);
+    });
 
-      test('lets the app reset the player icon without an echo', () {
-        expect(result['fullAfterAppExit'], isFalse);
-        expect(result['postsAfterAppExit'], isEmpty);
-      });
+    test('lets the app reset the player icon without an echo', () {
+      expect(result['fullAfterAppExit'], isFalse);
+      expect(result['postsAfterAppExit'], isEmpty);
+    });
 
-      test('reports the video.js fullscreen button', () {
-        expect(result['playerButtonPosts'], [
-          'enterFullscreen',
-          'exitFullscreen',
-        ]);
-      });
+    test('reports the video.js fullscreen button', () {
+      expect(result['playerButtonPosts'], [
+        'enterFullscreen',
+        'exitFullscreen',
+      ]);
+    });
 
-      test('pauses the player and every video element', () {
-        expect(result['paused'], [1, 1]);
-      });
+    test('pauses the player and every video element', () {
+      expect(result['paused'], [1, 1]);
+    });
 
-      test('tells a video page from any other page in the iframe', () {
-        expect(result['frameLoaded'], 1);
-        expect(result['errorPageLoaded'], 0);
-      });
+    test('tells a video page from any other page in the iframe', () {
+      expect(result['frameLoaded'], 1);
+      expect(result['errorPageLoaded'], 0);
+    });
 
-      test('tells whether the iframe has a video', () {
-        expect(result['hasVideo'], 1);
-        expect(result['videoWithoutPlayer'], 1);
-        expect(result['errorPageVideo'], 0);
-      });
+    test('tells whether the iframe has a video', () {
+      expect(result['hasVideo'], 1);
+      expect(result['videoWithoutPlayer'], 1);
+      expect(result['errorPageVideo'], 0);
+    });
 
-      test('pauses the videos even if the player throws', () {
-        expect(result['pausedDespitePlayerError'], 1);
-      });
+    test('pauses the videos even if the player throws', () {
+      expect(result['pausedDespitePlayerError'], 1);
+    });
 
-      test('cancels clicks on links that leave the video host', () {
-        expect(result['blocked'], {
-          'sameHost': false,
-          'otherHost': true,
-          'plainHttp': true,
-          'scriptLink': false,
-        });
+    test('cancels clicks on links that leave the video host', () {
+      expect(result['blocked'], {
+        'sameHost': false,
+        'otherHost': true,
+        'plainHttp': true,
+        'scriptLink': false,
       });
+    });
 
-      test('changes nothing without a player, but can still pause', () {
-        expect(result['noPlayer'], {
-          'posts': <String>[],
-          'styles': 0,
-          'bounded': true,
-        });
-        expect(result['noPlayerPaused'], 1);
+    test('changes nothing without a player, but can still pause', () {
+      expect(result['noPlayer'], {
+        'posts': <String>[],
+        'styles': 0,
+        'bounded': true,
       });
-    },
-    skip: hasNode ? false : 'Node is not installed',
-  );
+      expect(result['noPlayerPaused'], 1);
+    });
+  }, skip: hasNode ? false : 'Node is not installed');
 }

@@ -377,10 +377,7 @@ void main() {
       act: (cubit) => cubit
         ..setCovered(isCovered: true)
         ..setCovered(isCovered: false),
-      expect: () => [
-        const SpotlightrPlayerState(isCovered: true),
-        loading,
-      ],
+      expect: () => [const SpotlightrPlayerState(isCovered: true), loading],
       verify: (_) => expect(pauses, 1),
     );
 

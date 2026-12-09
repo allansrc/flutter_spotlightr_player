@@ -7,9 +7,8 @@ import 'package:spotlightr_player/src/embed/spotlightr_embed.dart';
 void main() {
   late List<String> scripts;
 
-  SpotlightrPlaybackCubit build() => SpotlightrPlaybackCubit(
-    runScript: (script) async => scripts.add(script),
-  );
+  SpotlightrPlaybackCubit build() =>
+      SpotlightrPlaybackCubit(runScript: (script) async => scripts.add(script));
 
   const report = SpotlightrPlaybackReport(
     isPlaying: false,
@@ -76,9 +75,7 @@ void main() {
     build: build,
     seed: () => reported.copyWith(position: const Duration(seconds: 100)),
     act: (cubit) => cubit.play(),
-    expect: () => [
-      reported.copyWith(isPlaying: true, position: Duration.zero),
-    ],
+    expect: () => [reported.copyWith(isPlaying: true, position: Duration.zero)],
   );
 
   blocTest<SpotlightrPlaybackCubit, SpotlightrPlaybackState>(
