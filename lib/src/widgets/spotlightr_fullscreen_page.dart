@@ -25,7 +25,7 @@ class SpotlightrFullscreenPage extends StatefulWidget {
     required this.child,
     required this.returnsToPortrait,
     required this.onCovered,
-    required this.exitTooltip,
+    this.exitTooltip,
     this.playback,
     this.labels = const SpotlightrPlayerLabels(),
     this.theme = const SpotlightrPlayerTheme(),
@@ -39,8 +39,8 @@ class SpotlightrFullscreenPage extends StatefulWidget {
   /// Called when another route is pushed on top of this one.
   final VoidCallback onCovered;
 
-  /// Label of the close button.
-  final String exitTooltip;
+  /// Label of the close button. Falls back to [SpotlightrPlayerLabels.exitFullscreen].
+  final String? exitTooltip;
 
   final SpotlightrPlaybackCubit? playback;
   final SpotlightrPlayerLabels labels;
@@ -57,6 +57,8 @@ class _SpotlightrFullscreenPageState extends State<SpotlightrFullscreenPage> {
   bool get _isMobilePlatform =>
       defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS;
+
+  String get _exitTooltip => widget.exitTooltip ?? widget.labels.exitFullscreen;
 
   void _toggle(SpotlightrPanel panel) =>
       setState(() => _panel = _panel == panel ? null : panel);
@@ -165,7 +167,7 @@ class _SpotlightrFullscreenPageState extends State<SpotlightrFullscreenPage> {
             labels: widget.labels,
             theme: widget.theme,
             isFullscreen: true,
-            fullscreenTooltip: widget.exitTooltip,
+            fullscreenTooltip: _exitTooltip,
             onFullscreenPressed: _close,
             onChaptersPressed: () => _toggle(SpotlightrPanel.chapters),
             onSettingsPressed: () => _toggle(SpotlightrPanel.settings),
@@ -175,11 +177,7 @@ class _SpotlightrFullscreenPageState extends State<SpotlightrFullscreenPage> {
           // button stops working.
           Align(
             alignment: Alignment.topRight,
-            child: widget.theme.buildCloseButton(
-              context,
-              _close,
-              widget.exitTooltip,
-            ),
+            child: widget.theme.buildCloseButton(context, _close, _exitTooltip),
           ),
       ],
     );

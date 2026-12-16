@@ -6,7 +6,7 @@ typedef SpotlightrCloseButtonBuilder =
 
 /// Builds what is shown in place of the video when it cannot be played.
 typedef SpotlightrErrorBuilder =
-    Widget Function(BuildContext context, String message);
+    Widget Function(BuildContext context, String message, VoidCallback onRetry);
 
 /// Look of the parts of [SpotlightrPlayer] drawn around Spotlightr's page,
 /// including the controls drawn over it.
@@ -83,8 +83,13 @@ class SpotlightrPlayerTheme {
         ),
       );
 
-  Widget buildError(BuildContext context, String message) =>
-      errorBuilder?.call(context, message) ??
+  Widget buildError(
+    BuildContext context,
+    String message, {
+    required VoidCallback onRetry,
+    String retryLabel = 'Retry',
+  }) =>
+      errorBuilder?.call(context, message, onRetry) ??
       ColoredBox(
         color: backgroundColor,
         child: Center(
@@ -99,6 +104,21 @@ class SpotlightrPlayerTheme {
                   message,
                   style: TextStyle(color: foregroundColor),
                   textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: onRetry,
+                  icon: Icon(Icons.refresh, color: foregroundColor),
+                  label: Text(
+                    retryLabel,
+                    style: TextStyle(color: foregroundColor),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: foregroundColor,
+                    side: BorderSide(
+                      color: foregroundColor.withValues(alpha: 0.4),
+                    ),
+                  ),
                 ),
               ],
             ),

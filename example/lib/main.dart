@@ -39,13 +39,31 @@ final _customTheme = SpotlightrPlayerTheme(
     icon: const Icon(Icons.fullscreen_exit),
     label: Text(tooltip),
   ),
-  errorBuilder: (context, message) => ColoredBox(
+  errorBuilder: (context, message, onRetry) => ColoredBox(
     color: Colors.red.shade900,
     child: Center(
-      child: Text(
-        'errorBuilder: $message',
-        style: const TextStyle(color: Colors.white),
-        textAlign: TextAlign.center,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'errorBuilder: $message',
+              style: const TextStyle(color: Colors.white),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh, color: Colors.white),
+              label: const Text('Retry', style: TextStyle(color: Colors.white)),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white54),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   ),
@@ -197,12 +215,7 @@ class PlayerPage extends StatelessWidget {
           const SizedBox(height: 8),
           AspectRatio(
             aspectRatio: 16 / 9,
-            child: SpotlightrPlayer(
-              embedUri: embedUri,
-              errorMessage: 'The video could not be loaded.',
-              exitFullscreenTooltip: 'Exit fullscreen',
-              theme: theme,
-            ),
+            child: SpotlightrPlayer(embedUri: embedUri, theme: theme),
           ),
           const SizedBox(height: 16),
           const _Checklist(),
@@ -219,7 +232,7 @@ class _Checklist extends StatelessWidget {
 
   static const _items = [
     'Loads with the default and the custom theme',
-    '"Missing video" shows the error (within 15 s)',
+    '"Missing video" shows the error (within 15 s) with a working Retry button',
     'Paused, the controls stay; playing, only the bar stays',
     'Tapping the video shows the controls, which hide after 3 s',
     'The chapter tag opens the list in a bottom sheet',

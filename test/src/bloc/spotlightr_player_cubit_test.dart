@@ -407,4 +407,84 @@ void main() {
       expect(pauses, 0);
     });
   });
+
+  group('retry', () {
+    blocTest<SpotlightrPlayerCubit, SpotlightrPlayerState>(
+      'reloads when in error and resets the restart allowance',
+      build: build,
+      act: (cubit) => cubit
+        ..onProcessTerminated()
+        ..onProcessTerminated()
+        ..retry()
+        ..onProcessTerminated(),
+      expect: () => [failed, loading],
+      verify: (_) => expect(reloads, 3),
+    );
+
+    blocTest<SpotlightrPlayerCubit, SpotlightrPlayerState>(
+      'does nothing while loading or ready',
+      build: build,
+      act: (cubit) => cubit
+        ..retry()
+        ..onReady()
+        ..retry(),
+      expect: () => [ready],
+      verify: (_) => expect(reloads, 0),
+    );
+
+    test('does nothing after close', () async {
+      final cubit = build()..onLoadError(embedUri.toString());
+      await cubit.close();
+      cubit.retry();
+      expect(reloads, 0);
+    });
+  });
+
+  group('updateEmbedUri', () {
+    final nextUri = Uri.parse('https://video.example.com/watch/xyz');
+
+    blocTest<SpotlightrPlayerCubit, SpotlightrPlayerState>(
+      'switches URI, closes fullscreen, and reloads',
+      build: build,
+      seed: () => ready.copyWith(fullscreen: SpotlightrFullscreen.open),
+      act: (cubit) => cubit
+        ..updateEmbedUri(nextUri)
+        ..onLoadError(embedUri.toString())
+        ..onLoadError(nextUri.toString()),
+      expect: () => [
+        loading.copyWith(fullscreen: SpotlightrFullscreen.closing),
+        failed.copyWith(fullscreen: SpotlightrFullscreen.closing),
+      ],
+      verify: (_) => expect(reloads, 1),
+    );
+
+    blocTest<SpotlightrPlayerCubit, SpotlightrPlayerState>(
+      'does nothing when given the same URI',
+      build: build,
+      seed: () => ready,
+      act: (cubit) => cubit.updateEmbedUri(embedUri),
+      expect: () => <SpotlightrPlayerState>[],
+      verify: (_) => expect(reloads, 0),
+    );
+
+    test('cancels an earlier load timeout', () {
+      fakeAsync((async) {
+        videoIsLoaded = false;
+        final cubit = build()..started();
+        async.elapse(const Duration(seconds: 10));
+        cubit.updateEmbedUri(nextUri);
+        async.elapse(const Duration(seconds: 10));
+        async.flushMicrotasks();
+        expect(cubit.state, loading);
+        cubit.close();
+      });
+    });
+
+    test('does nothing after close', () async {
+      final cubit = build();
+      await cubit.close();
+      cubit.updateEmbedUri(nextUri);
+      expect(reloads, 0);
+    });
+  });
 }

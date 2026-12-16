@@ -13,11 +13,11 @@ Developed with 💙 by [Allansrc][author_link]
 
 ## Features ✨
 
-- **Native Flutter Overlay Controls**: Play/pause, replay, ±10s skip, chapter-segmented progress bar, current chapter pill, playback speed selector (`0.25x`–`4x`), and fullscreen toggle — with automatic fallback to Spotlightr's built-in web controls when the JavaScript bridge is unavailable.
+- **Native Flutter Overlay Controls**: Play/pause, replay, ±10s skip, chapter-segmented progress bar, current chapter pill, playback speed selector (`0.5x`–`2x`), and fullscreen toggle — with automatic fallback to Spotlightr's built-in web controls when the JavaScript bridge is unavailable.
 - **Chapter Navigation**: Displays chapter markers along the progress bar and opens the full chapter list in a bottom sheet inline or in a side panel in fullscreen.
 - **Landscape Fullscreen**: Enters landscape mode on mobile fullscreen and automatically restores orientation and system bars on exit (including route pops or router redirects).
 - **Lifecycle & Scroll Safe**: Automatically pauses playback when the app moves to the background or another route covers the player, and preserves WebView state across list scrolling via `AutomaticKeepAliveClientMixin`.
-- **Resilient Loading & Error Handling**: Handles 15-second load timeouts, HTTP/network failures, and automatic reload after WebView render process termination.
+- **Resilient Loading & Error Handling**: Handles 15-second load timeouts, HTTP/network failures, a built-in Retry action on errors, and automatic reload after WebView render process termination.
 - **Navigation Guard**: Keeps the WebView locked to the video's Spotlightr HTTPS host and blocks external links and CTAs.
 - **Customizable Theme & Localization**: Style every wrapper and control element via `SpotlightrPlayerTheme`, and localize all labels via `SpotlightrPlayerLabels`.
 
@@ -61,10 +61,7 @@ class SpotlightrVideoView extends StatelessWidget {
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: SpotlightrPlayer(
-        key: ValueKey(embedUri),
         embedUri: embedUri,
-        errorMessage: 'The video could not be loaded.',
-        exitFullscreenTooltip: 'Exit fullscreen',
         labels: const SpotlightrPlayerLabels(),
         theme: const SpotlightrPlayerTheme(),
       ),
@@ -74,7 +71,7 @@ class SpotlightrVideoView extends StatelessWidget {
 ```
 
 > ℹ️ **Note**
-> Pass `key: ValueKey(embedUri)` to `SpotlightrPlayer` whenever the video URL can change so Flutter recreates the WebView for the new video.
+> Changing `embedUri` automatically reloads the WebView for the new video. Pass `labels` and `theme` only when customizing texts or appearance.
 
 ---
 
@@ -91,7 +88,7 @@ class SpotlightrVideoView extends StatelessWidget {
 | `accentColor` | `Colors.red` |
 | `loadingBuilder` | `CircularProgressIndicator` |
 | `closeButtonBuilder(context, onClose, tooltip)` | `IconButton` with `Icons.close` |
-| `errorBuilder(context, message)` | Error icon + text |
+| `errorBuilder(context, message, onRetry)` | Error icon + text + Retry button |
 
 ```dart
 final customTheme = SpotlightrPlayerTheme(
@@ -101,8 +98,14 @@ final customTheme = SpotlightrPlayerTheme(
   loadingBuilder: (context) => const Center(
     child: CircularProgressIndicator(),
   ),
-  errorBuilder: (context, message) => Center(
-    child: Text(message, style: const TextStyle(color: Colors.white)),
+  errorBuilder: (context, message, onRetry) => Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(message, style: const TextStyle(color: Colors.white)),
+        TextButton(onPressed: onRetry, child: const Text('Retry')),
+      ],
+    ),
   ),
 );
 ```
@@ -119,11 +122,14 @@ const ptBrLabels = SpotlightrPlayerLabels(
   skipBackward: 'Voltar 10 segundos',
   skipForward: 'Avançar 10 segundos',
   enterFullscreen: 'Tela cheia',
+  exitFullscreen: 'Sair da tela cheia',
   settings: 'Configurações',
   chapters: 'Capítulos',
   playbackSpeed: 'Velocidade de reprodução',
   normalSpeed: 'Normal',
   close: 'Fechar',
+  errorMessage: 'Não foi possível carregar o vídeo.',
+  retry: 'Tentar novamente',
 );
 ```
 
@@ -176,6 +182,39 @@ flutter test
 
 > ℹ️ **Note**
 > `test/src/embed/spotlightr_bridge_test.dart` runs the WebView bridge script under Node.js and is skipped automatically if `node` is not installed.
+
+---
+
+## Roadmap 🗺️
+
+Planned areas of improvement for `spotlightr_player` (in no fixed release order):
+
+### Programmatic Control & App Integration
+- Public `SpotlightrPlayerController` (`play`, `pause`, `seekTo`, `setRate`, `enterFullscreen`, `exitFullscreen`, `reload`) with reactive playback state.
+- Initial configuration & lifecycle hooks (`initialPosition`, `autoPlay`, `initialPlaybackRate`, configurable `pauseOnBackground` / `pauseWhenCovered`) and event callbacks (`onReady`, `onPositionChanged`, `onEnded`, `onChaptersLoaded`, `onError`, `onFullscreenChanged`).
+- Custom Spotlightr domain (CNAME) support in `spotlightrEmbedUriFrom` for white-label accounts.
+- Decouple the public API from `flutter_bloc` to minimize dependency constraints for host apps.
+
+### Enhanced Playback Controls & Accessibility
+- Buffering indicator and buffered range visualization on the progress bar.
+- Volume / mute controls, closed captions (CC) / subtitle track selector, and video quality selector.
+- Modern player gestures (double-tap left/right to seek, long-press for `2x` speed, scrub timestamp preview) and configurable skip duration & playback rates.
+- Custom `controlsBuilder`, opt-in native Spotlightr web controls, and full panel theming via `SpotlightrPlayerTheme`.
+- Accessibility improvements, including semantic slider actions (`onIncrease` / `onDecrease`) for screen readers and `48×48dp` minimum touch targets.
+
+### Cross-Platform & Desktop Experience
+- First-class desktop interactions (mouse hover control reveal, fullscreen cursor auto-hide, keyboard shortcuts).
+- **Linux** desktop platform support.
+- **Windows** desktop platform support.
+- **Flutter Web** platform support.
+- Picture-in-Picture (PiP) support.
+
+### Bridge Resilience & Pre-1.0 Polish
+- Direct JavaScript extraction of chapters and metadata (reducing DOM scraping reliance, with DOM fallback).
+- Bridge fallback observability (`onBridgeFallback` / debug logging hook).
+- Public API surface cleanup before `1.0.0`.
+
+---
 
 ## License 📄
 

@@ -38,14 +38,16 @@ PlatformWebViewControllerCreationParams spotlightrControllerParams({
 /// over it. If the page's player cannot be reached, Spotlightr's own controls
 /// stay instead.
 ///
-/// [embedUri] is read once: give the widget a new key to change the video.
-/// Use [spotlightrEmbedUriFrom] to get it from a watch link.
+/// Changing [embedUri] reloads the WebView automatically. Use
+/// [spotlightrEmbedUriFrom] to build an embed URI from a watch link.
 class SpotlightrPlayer extends StatefulWidget {
   const SpotlightrPlayer({
     super.key,
     required this.embedUri,
-    required this.errorMessage,
-    required this.exitFullscreenTooltip,
+    @Deprecated('Use SpotlightrPlayerLabels.errorMessage instead.')
+    this.errorMessage,
+    @Deprecated('Use SpotlightrPlayerLabels.exitFullscreen instead.')
+    this.exitFullscreenTooltip,
     this.labels = const SpotlightrPlayerLabels(),
     this.theme = const SpotlightrPlayerTheme(),
   });
@@ -53,10 +55,12 @@ class SpotlightrPlayer extends StatefulWidget {
   final Uri embedUri;
 
   /// Shown when the video cannot be loaded.
-  final String errorMessage;
+  @Deprecated('Use SpotlightrPlayerLabels.errorMessage instead.')
+  final String? errorMessage;
 
   /// Label of the button that leaves fullscreen.
-  final String exitFullscreenTooltip;
+  @Deprecated('Use SpotlightrPlayerLabels.exitFullscreen instead.')
+  final String? exitFullscreenTooltip;
 
   /// Texts of the controls.
   final SpotlightrPlayerLabels labels;
@@ -104,6 +108,25 @@ class _SpotlightrPlayerState extends State<SpotlightrPlayer>
     // The app can play audio in the background, so the video must be paused.
     _lifecycleListener = AppLifecycleListener(onPause: _playerCubit.pause);
     _startLoading();
+  }
+
+  // ignore: deprecated_member_use_from_same_package
+  String get _errorMessage => widget.errorMessage ?? widget.labels.errorMessage;
+
+  String get _exitFullscreenTooltip =>
+      // ignore: deprecated_member_use_from_same_package
+      widget.exitFullscreenTooltip ?? widget.labels.exitFullscreen;
+
+  @override
+  void didUpdateWidget(covariant SpotlightrPlayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.embedUri != widget.embedUri) {
+      _playerCubit.updateEmbedUri(widget.embedUri);
+    }
+    if (oldWidget.theme.backgroundColor != widget.theme.backgroundColor &&
+        defaultTargetPlatform != TargetPlatform.macOS) {
+      unawaited(_controller.setBackgroundColor(widget.theme.backgroundColor));
+    }
   }
 
   @override
@@ -236,7 +259,7 @@ class _SpotlightrPlayerState extends State<SpotlightrPlayer>
       builder: (_) => SpotlightrFullscreenPage(
         returnsToPortrait: isPortrait,
         onCovered: _playerCubit.pause,
-        exitTooltip: widget.exitFullscreenTooltip,
+        exitTooltip: _exitFullscreenTooltip,
         playback: _playbackCubit,
         labels: widget.labels,
         theme: widget.theme,
@@ -349,7 +372,12 @@ class _SpotlightrPlayerState extends State<SpotlightrPlayer>
         bloc: _playerCubit,
         builder: (context, state) {
           if (state.hasError) {
-            return widget.theme.buildError(context, widget.errorMessage);
+            return widget.theme.buildError(
+              context,
+              _errorMessage,
+              onRetry: _playerCubit.retry,
+              retryLabel: widget.labels.retry,
+            );
           }
           if (state.isFullscreen) {
             return ColoredBox(color: widget.theme.backgroundColor);
