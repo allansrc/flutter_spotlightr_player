@@ -113,7 +113,6 @@ class _SpotlightrPlayerState extends State<SpotlightrPlayer>
   // ignore: deprecated_member_use_from_same_package
   String get _errorMessage => widget.errorMessage ?? widget.labels.errorMessage;
 
-  // ignore: deprecated_member_use_from_same_package
   String get _exitFullscreenTooltip =>
       // ignore: deprecated_member_use_from_same_package
       widget.exitFullscreenTooltip ?? widget.labels.exitFullscreen;

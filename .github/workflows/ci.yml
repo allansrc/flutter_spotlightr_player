@@ -38,6 +38,9 @@ jobs:
       - name: Run tests with coverage
         run: flutter test --coverage
 
+      - name: Publish dry-run
+        run: dart pub publish --dry-run
+
       - name: Install example dependencies
         working-directory: example
         run: flutter pub get
@@ -45,6 +48,3 @@ jobs:
       - name: Analyze example app
         working-directory: example
         run: flutter analyze --fatal-infos
-
-      - name: Publish dry-run
-        run: dart pub publish --dry-run
