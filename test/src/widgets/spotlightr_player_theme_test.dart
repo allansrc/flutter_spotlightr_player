@@ -34,10 +34,22 @@ void main() {
       expect(closed, 1);
     });
 
-    testWidgets('show the error message', (tester) async {
-      await pump(tester, (context) => theme.buildError(context, 'Broken'));
+    testWidgets('show the error message and retry button', (tester) async {
+      var retried = 0;
+      await pump(
+        tester,
+        (context) => theme.buildError(
+          context,
+          'Broken',
+          onRetry: () => retried++,
+          retryLabel: 'Try again',
+        ),
+      );
       expect(find.text('Broken'), findsOneWidget);
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
+
+      await tester.tap(find.text('Try again'));
+      expect(retried, 1);
     });
   });
 
@@ -46,18 +58,20 @@ void main() {
       loadingBuilder: (_) => const Text('loading'),
       closeButtonBuilder: (_, onClose, tooltip) =>
           TextButton(onPressed: onClose, child: Text('close: $tooltip')),
-      errorBuilder: (_, message) => Text('error: $message'),
+      errorBuilder: (_, message, onRetry) =>
+          TextButton(onPressed: onRetry, child: Text('error: $message')),
     );
 
     testWidgets('replace the defaults', (tester) async {
       var closed = 0;
+      var retried = 0;
       await pump(
         tester,
         (context) => Column(
           children: [
             theme.buildLoading(context),
             theme.buildCloseButton(context, () => closed++, 'Exit'),
-            theme.buildError(context, 'Broken'),
+            theme.buildError(context, 'Broken', onRetry: () => retried++),
           ],
         ),
       );
@@ -67,6 +81,8 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing);
       await tester.tap(find.text('close: Exit'));
       expect(closed, 1);
+      await tester.tap(find.text('error: Broken'));
+      expect(retried, 1);
     });
 
     test('copyWith keeps what is not given', () {

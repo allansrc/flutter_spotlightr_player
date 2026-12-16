@@ -1094,6 +1094,189 @@ void main() {
       expect(controls, findsNothing);
     });
   });
+
+  group('ergonomics and retry', () {
+    testWidgets('reloads when tapping the default Retry button', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      webView().navigation.onWebResourceError(
+        WebResourceError(errorCode: -1009, description: '', url: '$_embed'),
+      );
+      await tester.pump();
+
+      expect(find.text(_loadError), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+
+      expect(webView().htmlLoads, 2);
+      expect(_loader, findsOneWidget);
+
+      await send(tester, 'ready');
+      expect(_loader, findsNothing);
+      expect(find.text(_loadError), findsNothing);
+    });
+
+    testWidgets('reloads when embedUri changes without changing key', (
+      tester,
+    ) async {
+      final second = Uri.parse('https://other.cdn.spotlightr.com/watch/abcd12');
+      await pumpApp(
+        tester,
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 225,
+            child: SpotlightrPlayer(embedUri: _embed),
+          ),
+        ),
+      );
+      await send(tester, 'ready');
+      await send(
+        tester,
+        'playback:{"playing":false,"position":10,"duration":100,"rate":1}',
+      );
+      expect(find.byType(SpotlightrControls), findsOneWidget);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 400,
+              height: 225,
+              child: SpotlightrPlayer(embedUri: second),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(webView().htmlLoads, 2);
+      expect(webView().html, buildSpotlightrEmbedHtml(second));
+      expect(webView().baseUrl, 'https://other.cdn.spotlightr.com/');
+      expect(find.byType(SpotlightrControls), findsNothing);
+    });
+
+    testWidgets(
+      'updates WebView backgroundColor on Android when theme changes',
+      (tester) async {
+        await pumpApp(
+          tester,
+          home: Scaffold(
+            body: SizedBox(
+              width: 400,
+              height: 225,
+              child: SpotlightrPlayer(
+                embedUri: _embed,
+                theme: const SpotlightrPlayerTheme(
+                  backgroundColor: Colors.black,
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(webView().backgroundColor, Colors.black);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 400,
+                height: 225,
+                child: SpotlightrPlayer(
+                  embedUri: _embed,
+                  theme: const SpotlightrPlayerTheme(
+                    backgroundColor: Colors.blueGrey,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(webView().backgroundColor, Colors.blueGrey);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+
+    testWidgets('skips backgroundColor update on macOS when theme changes', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 225,
+            child: SpotlightrPlayer(
+              embedUri: _embed,
+              theme: const SpotlightrPlayerTheme(backgroundColor: Colors.black),
+            ),
+          ),
+        ),
+      );
+      expect(webView().backgroundColor, isNull);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 400,
+              height: 225,
+              child: SpotlightrPlayer(
+                embedUri: _embed,
+                theme: const SpotlightrPlayerTheme(
+                  backgroundColor: Colors.blueGrey,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(webView().backgroundColor, isNull);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets(
+      'deprecated errorMessage and exitFullscreenTooltip still override labels',
+      (tester) async {
+        await pumpApp(
+          tester,
+          home: Scaffold(
+            body: SizedBox(
+              width: 400,
+              height: 225,
+              child: SpotlightrPlayer(
+                embedUri: _embed,
+                // ignore: deprecated_member_use_from_same_package
+                errorMessage: 'Legacy error',
+                // ignore: deprecated_member_use_from_same_package
+                exitFullscreenTooltip: 'Legacy exit',
+                labels: const SpotlightrPlayerLabels(
+                  errorMessage: 'Label error',
+                  exitFullscreen: 'Label exit',
+                ),
+              ),
+            ),
+          ),
+        );
+        webView().navigation.onWebResourceError(
+          WebResourceError(errorCode: -1009, description: '', url: '$_embed'),
+        );
+        await tester.pump();
+        expect(find.text('Legacy error'), findsOneWidget);
+
+        await tester.tap(find.text('Retry'));
+        await tester.pump();
+        await send(tester, 'ready');
+        await enterFullscreen(tester);
+        expect(find.byTooltip('Legacy exit'), findsOneWidget);
+      },
+    );
+  });
 }
 
 class _FakeWebViewConfiguration extends Fake implements WKWebViewConfiguration {
@@ -1109,9 +1292,5 @@ class _FakeWebViewConfiguration extends Fake implements WKWebViewConfiguration {
 Widget _framedPlayer() => SizedBox(
   width: 400,
   height: 225,
-  child: SpotlightrPlayer(
-    embedUri: _embed,
-    errorMessage: _loadError,
-    exitFullscreenTooltip: _exitTooltip,
-  ),
+  child: SpotlightrPlayer(embedUri: _embed),
 );

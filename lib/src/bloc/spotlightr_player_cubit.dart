@@ -30,7 +30,7 @@ class SpotlightrPlayerCubit extends Cubit<SpotlightrPlayerState> {
        _exitPlayerFullscreen = exitPlayerFullscreen,
        super(const SpotlightrPlayerState());
 
-  final Uri _embedUri;
+  Uri _embedUri;
   final Duration _timeout;
   final SpotlightrVideoProbe _probe;
   final void Function() _reload;
@@ -100,6 +100,30 @@ class SpotlightrPlayerCubit extends Cubit<SpotlightrPlayerState> {
       state.copyWith(
         status: SpotlightrPlayerStatus.loading,
         fullscreen: closing,
+      ),
+    );
+    _reload();
+  }
+
+  /// Retries loading the current video after an error.
+  void retry() {
+    if (isClosed || !state.hasError) return;
+    _timer?.cancel();
+    _hasRestarted = false;
+    _set(state.copyWith(status: SpotlightrPlayerStatus.loading));
+    _reload();
+  }
+
+  /// Switches to [embedUri] and reloads the player.
+  void updateEmbedUri(Uri embedUri) {
+    if (isClosed || embedUri == _embedUri) return;
+    _embedUri = embedUri;
+    _timer?.cancel();
+    _hasRestarted = false;
+    _set(
+      state.copyWith(
+        status: SpotlightrPlayerStatus.loading,
+        fullscreen: _closingFullscreen(),
       ),
     );
     _reload();
