@@ -35,7 +35,7 @@ Or add `spotlightr_player` manually to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  spotlightr_player: ^0.2.0
+  spotlightr_player: ^0.2.1
 ```
 
 ### Usage 💡
